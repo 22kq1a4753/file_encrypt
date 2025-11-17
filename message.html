@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Decrypt Message</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f9;
+            color: #333;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-top: 50px;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 600px;
+            animation: fadeIn 1s ease-out;
+            text-align: center;
+        }
+        input[type="text"] {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 20px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            transition: border-color 0.3s, box-shadow 0.3s;
+            box-sizing: border-box; 
+        }
+        input[type="text"]:focus {
+            border-color: #007bff;
+            box-shadow: 0 0 5px rgba(0, 123, 255, 0.5);
+        }
+        .key-btn {
+            background-color: #ffc107;
+            color: #333;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            width: 100%;
+            font-size: 16px;
+            transition: background-color 0.3s, transform 0.2s;
+            margin-top: 15px;
+        }
+        .decrypt-btn {
+            background-color: #007bff;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            width: 100%;
+            font-size: 16px;
+            transition: background-color 0.3s, transform 0.2s;
+        }
+        /* ... (rest of CSS remains the same) ... */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .flash-error {
+            margin-top: 20px;
+            padding: 15px;
+            border: 1px solid #f5c6cb;
+            background-color: #f8d7da;
+            color: #721c24;
+            border-radius: 8px;
+            list-style: none; 
+            padding-left: 15px;
+            animation: shake 0.5s; 
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-5px); }
+            40%, 80% { transform: translateX(5px); }
+        }
+        .decrypted-box {
+            background-color: #f0fff0;
+            border: 2px solid #28a745;
+            padding: 20px;
+            border-radius: 8px;
+            white-space: pre-wrap;
+            font-size: 18px;
+            animation: successGlow 1s ease-out;
+            text-align: left;
+        }
+        @keyframes successGlow {
+            from { box-shadow: 0 0 0 rgba(40, 167, 69, 0.4); }
+            to { box-shadow: 0 0 10px rgba(40, 167, 69, 0.8); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        {% if decrypted_message %}
+            <h2>🔓 Decrypted Message</h2>
+            <div class="decrypted-box">
+                {{ decrypted_message }}
+            </div>
+        {% else %}
+            <h2>🔑 Message Decryption Required</h2>
+            <p>You need a key from the sender to view this message.</p>
+            
+            {% with messages = get_flashed_messages() %}
+                {% if messages %}
+                    <ul class="flash-error">
+                    {% for message in messages %}
+                        <li>{{ message }}</li>
+                    {% endfor %}
+                    </ul>
+                {% endif %}
+            {% endwith %}
+
+            {% if request_sent %}
+                <p style="color: green; font-weight: bold;">Key request sent! Please obtain the key from the sender and enter it below.</p>
+                <hr>
+                <form method="POST" action="/decrypt_message/{{ token }}">
+                    <label for="decryption_key">Enter Key Received from Sender:</label><br>
+                    <input type="text" name="decryption_key" required><br>
+                    <button type="submit" class="decrypt-btn">Unlock Message</button>
+                </form>
+            {% else %}
+                <form method="POST" action="/request_key/{{ token }}">
+                    <p>Click the button below to notify the sender that you need the key.</p>
+                    <button type="submit" class="key-btn">Request Decryption Key</button>
+                </form>
+            {% endif %}
+        {% endif %}
+    </div>
+</body>
+</html>
